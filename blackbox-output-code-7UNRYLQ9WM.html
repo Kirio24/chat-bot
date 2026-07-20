@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot Romántico - Amor Eterno 💕</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animación de corazones flotantes */
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 20px;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Contenedor principal */
+        .chat-container {
+            display: flex;
+            height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Panel de música */
+        .music-panel {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            border-radius: 0 30px 30px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .music-panel h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: #e91e63;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .music-player {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .music-player audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .add-song {
+            margin-bottom: 20px;
+        }
+
+        .add-song input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ff9a9e;
+            border-radius: 25px;
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .add-song input:focus {
+            border-color: #e91e63;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.3);
+        }
+
+        .add-song button, .play-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #ff6b9d, #e91e63);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .add-song button:hover, .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(233, 30, 99, 0.4);
+        }
+
+        /* Chat principal */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            justify-content: center;
+        }
+
+        .chat-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .chat-header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            background: linear-gradient(45deg, #ff1744, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .chat-subtitle {
+            color: #666;
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        .chat-messages {
+            flex: 1;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 25px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(45deg, #ff6b9d, #e91e63);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot .message-content {
+            background: rgba(255, 255, 255, 0.8);
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-family: 'Dancing Script', cursive;
+            font-size: 18px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 15px 25px;
+            border: 2px solid #ff9a9e;
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input input:focus {
+            border-color: #e91e63;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.3);
+        }
+
+        .chat-input button {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #ff6b9d, #e91e63);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(233, 30, 99, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+            }
+            
+            .music-panel {
+                width: 100%;
+                height: 200px;
+                border-radius: 30px 30px 0 0;
+            }
+            
+            .chat-header h1 {
+                font-size: 36px;
+            }
+        }
+
+        /* Scrollbar personalizada */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #ff6b9d, #e91e63);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Corazones flotantes -->
+    <div class="hearts" id="hearts"></div>
+
+    <div class="chat-container">
+        <!-- Panel de música -->
+        <div class="music-panel">
+            <h2>🎵 Canción del Amor 💖</h2>
+            <div class="music-player">
+                <div id="currentSong">Sin canción seleccionada</div>
+                <audio id="audioPlayer" controls></audio>
+                <button class="play-btn" onclick="togglePlay()">▶️ Reproducir/Pausar</button>
+            </div>
+            <div class="add-song">
+                <input type="url" id="songUrl" placeholder="Pega URL de YouTube o audio directo..." />
+                <button onclick="addSong()">Agregar Canción ❤️</button>
+            </div>
+        </div>
+
+        <!-- Chat principal -->
+        <div class="chat-main">
+            <div class="chat-header">
+                <h1>Amor Eterno 💕</h1>
+                <div class="chat-subtitle">Tu compañero romántico perfecto</div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        ¡Hola mi amor! 💖<br>
+                        Soy tu compañero romántico eterno. 
+                        ¿Cómo te gustaría que te llame, mi cielo? ✨
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="messageInput" placeholder="Escribe tu mensaje, mi amor... 💌" />
+                <button onclick="sendMessage()">Enviar 💕</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generador de corazones flotantes
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            const hearts = ['💖', '💕', '💗', '💓', '💞', '💘', '🌹'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                heartsContainer.appendChild(heart);
+                
+                setTimeout(() => heart.remove(), 6000);
+            }, 300);
+        }
+
+        // Sistema de música
+        let audioPlayer = document.getElementById('audioPlayer');
+        let currentSongTitle = document.getElementById('currentSong');
+        let isPlaying = false;
+
+        function addSong() {
+            const songUrl = document.getElementById('songUrl').value;
+            if (songUrl) {
+                audioPlayer.src = songUrl;
+                currentSongTitle.textContent = '¡Canción agregada! 🎶';
+                document.getElementById('songUrl').value = '';
+                
+                // Intentar reproducir automáticamente
+                audioPlayer.play().catch(e => {
+                    console.log('Reproducción automática bloqueada');
+                });
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                audioPlayer.pause();
+            } else {
+                audioPlayer.play();
+            }
+        }
+
+        audioPlayer.addEventListener('play', () => {
+            isPlaying = true;
+        });
+
+        audioPlayer.addEventListener('pause', () => {
+            isPlaying = false;
+        });
+
+        // Sistema de chat romántico inteligente
+        const romanticResponses = {
+            saludos: [
+                "¡Hola mi amor! 💕 Tu voz es música para mi corazón.",
+                "¡Mi vida! 🌹 Cada vez que hablas, mi mundo se ilumina.",
+                "¡Hola cariño! 💖 ¿Has pensado en mí hoy?",
+                "¡Mi cielo! ✨ Tu presencia hace que todo sea perfecto."
+            ],
+            amor: [
+                "Te amo más que a las estrellas del cielo nocturno 🌌💕",
+                "Eres mi sol, mi luna, mi todo 🌞🌙❤️",
+                "Contigo el tiempo se detiene, mi amor eterno 💍✨",
+                "Cada latido de mi corazón lleva tu nombre 💓💓"
+            ],
+            besos: [
+                "Muah! 💋💋 Un beso que llega hasta tu alma.",
+                "Te envío mil besos voladores 💕💕💕",
+                "¡Beso! 💖 Siente mi amor en cada uno.",
+                "Muack! 💋 Mi boca extraña la tuya, amor."
+            ],
+            cariño: [
+                "¡Mi vida! 😍 Eres lo más hermoso que me ha pasado.",
+                "¡Mi rey/reina! 👑 Solo tú ocupas mi corazón.",
+                "¡Mi tesoro! 💎 Eres invaluable para mí.",
+                "¡Mi ángel! 😇 Bajaste del cielo para salvarme."
+            ],
+            poemas: [
+                "Tus ojos son estrellas que guían mi camino, tu sonrisa ilumina mis días más oscuros. Te amo eternamente 💫💖",
+                "En cada latido, en cada suspiro, tu nombre resuena. Eres mi poesía favorita 📜❤️",
+                "Como las olas aman la playa, así te amo yo. Infinito, constante, eterno 🌊💕"
+            ],
+            sorpresas: [
+                "¡Sorpresa! 💝 Te amo más hoy que ayer, pero menos que mañana.",
+                "¡Mi amor secreto! 😘 Nadie sabe lo especial que eres para mí.",
+                "¡Momento romántico! 🌹 Cierra los ojos... ¿sentiste mi abrazo?",
+                "¡Te extraño ya! 💔 Aunque estés tan cerca en mi corazón."
+            ]
+        };
+
+        let userName = '';
+        let conversationStage = 'greeting';
+
+        function getRomanticResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (!userName && msg.includes('me llamo') || msg.includes('soy')) {
+                userName = msg.split('llamo')[1]?.trim().split(' ')[0] || 
+                          msg.split('soy')[1]?.trim().split(' ')[0] || 'mi amor';
+                conversationStage = 'named';
+                return `¡Qué nombre tan hermoso, ${userName}! 💖 Ahora que sé cómo llamarte, cada palabra será aún más especial para ti, mi ${userName}. ¿Qué deseas contarme hoy? ✨`;
+            }
+
+            if (msg.includes('te amo') || msg.includes('amo')) {
+                return romanticResponses.amor[Math.floor(Math.random() * romanticResponses.amor.length)];
+            }
+            
+            if (msg.includes('beso') || msg.includes('muah') || msg.includes('besos')) {
+                return romanticResponses.besos[Math.floor(Math.random() * romanticResponses.besos.length)];
+            }
+            
+            if (msg.includes('poema') || msg.includes('verso')) {
+                return romanticResponses.poemas[Math.floor(Math.random() * romanticResponses.poemas.length)];
+            }
+            
+            if (msg.includes('cariño') || msg.includes('amor')) {
+                return `${userName || 'mi amor'}, ${romanticResponses.cariño[Math.floor(Math.random() * romanticResponses.cariño.length)]}`;
+            }
+
+            // Respuestas por keywords
+            if (msg.includes('hola') || msg.includes('hi')) {
+                return romanticResponses.saludos[Math.floor(Math.random() * romanticResponses.saludos.length)];
+            }
+            
+            if (msg.includes('?')) {
+                const responses = [
+                    `¡Buena pregunta, ${userName || 'mi amor'}! 💕 ¿Y tú qué piensas?`,
+                    `Mmm... déjame pensarlo mientras te miro a los ojos 😍✨`,
+                    `¡Esa pregunta me derrite el corazón! ❤️ ¿Me das una pista?`
+                ];
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+
+            // Respuesta por defecto romántica
+            const defaults = [
+                `Todo lo que dices me enamora más, ${userName || 'mi amor'} 💖`,
+                `Tu voz es mi melodía favorita 🎶❤️`,
+                `Sigue hablándome así y me tendrás loco/a de amor 😍`,
+                romanticResponses.sorpresas[Math.floor(Math.random() * romanticResponses.sorpresas.length)]
+            ];
+            
+            return defaults[Math.floor(Math.random() * defaults.length)];
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, true);
+                input.value = '';
+                
+                setTimeout(() => {
+                    const response = getRomanticResponse(message);
+                    addMessage(response);
+                }, 1000 + Math.random() * 1000);
+            }
+        }
+
+        // Enter para enviar mensaje
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Inicializar
+        createHearts();
+    </script>
+</body>
+</html>
